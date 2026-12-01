@@ -1,268 +1,265 @@
+
 # Pakistan Remittance & Currency Pulse Pipeline
 
-A Python-based financial data engineering project that extracts, cleans, validates, transforms, and analyzes Pakistani Rupee (PKR) exchange rates alongside historical workers' remittance data from Pakistan.
+A financial data engineering portfolio project that extracts,
+cleans, validates, stores, and analyzes Pakistani Rupee (PKR)
+exchange rates alongside Pakistan's overseas workers'
+remittance statistics.
 
-## Project Overview
+## Project Objective
 
-This project demonstrates an end-to-end Extract, Transform, Load (ETL) pipeline using real-world financial data.
+How do PKR exchange-rate movements compare with monthly
+workers' remittance inflows into Pakistan?
 
-It combines exchange rates against five major international currencies with historical monthly remittance statistics published by the State Bank of Pakistan (SBP).
+The project demonstrates practical ETL development using
+Python, pandas, SQL Server, financial data sources,
+data quality checks, and GitHub Actions.
 
-The project is developed for educational and portfolio purposes to demonstrate practical data engineering skills.
-
-## Business Problem
-
-**How do changes in the Pakistani Rupee's exchange rate compare with trends in overseas workers' remittances to Pakistan?**
-
-The pipeline helps investigate:
-
-- Historical PKR exchange-rate movements.
-- Monthly remittance trends.
-- Month-over-month changes in financial indicators.
-- Relationships between exchange-rate changes and remittance inflows.
-- Data completeness and quality.
-
-## Technology Stack
+## Tech Stack
 
 | Technology | Purpose |
 |---|---|
-| Python | ETL development |
-| pandas | Data cleaning, processing, and transformation |
-| requests | API consumption |
-| Microsoft SQL Server | Relational data storage |
+| Python | Data extraction and pipeline orchestration |
+| pandas | Data cleaning and transformation |
+| requests | REST API consumption |
+| SQL Server | Local relational data storage |
 | pyodbc | Python-to-SQL Server connectivity |
-| SQL | Aggregation, joins, and financial analysis |
 | Git | Version control |
-| GitHub | Project hosting |
-| GitHub Actions | Planned daily cloud automation |
+| GitHub Actions | Scheduled exchange-rate collection |
 
 ## Data Sources
 
 ### 1. ExchangeRate-API
+https://www.exchangerate-api.com/
 
-Provides current exchange-rate snapshots used to calculate PKR values against five currencies:
+Used for the latest PKR exchange-rate observations
+against USD, GBP, EUR, SAR, and AED.
 
-- USD — United States Dollar
-- GBP — British Pound
-- EUR — Euro
-- SAR — Saudi Riyal
-- AED — United Arab Emirates Dirham
+### 2. Frankfurter
+https://frankfurter.dev/
 
-Source: https://www.exchangerate-api.com/
+Used for historical exchange-rate backfilling,
+covering January 2024 through October 2026.
 
-### 2. Frankfurter API
+Historical reference rates may differ from the latest
+rates provided by ExchangeRate-API.
 
-Provides historical foreign-exchange reference-rate observations for comparing currency movements over time.
+### 3. State Bank of Pakistan (SBP)
+https://easydata.sbp.org.pk/
 
-Source: https://frankfurter.dev/
+Historical monthly workers' remittance statistics
+obtained from an official SBP EasyData CSV export.
 
-### 3. State Bank of Pakistan — EasyData
+The SBP source is a manually downloaded snapshot,
+not an automatically refreshed API feed.
 
-Provides historical monthly workers' remittance statistics.
+## Pipeline Architecture
 
-The project uses the total workers' remittances series:
+### Local ETL pipeline
 
-`TS_GP_BOP_WR_M.WR0010`
+ExchangeRate-API + Historical CSV
+              |
+              v
+       Python Extraction
+              |
+              v
+     pandas Transformation
+              |
+              v
+       Data Validation
+              |
+              v
+       Microsoft SQL Server
+              |
+              v
+     Monthly Aggregation
+              |
+              v
+   Join with SBP Remittances
+              |
+              v
+    Analysis-Ready CSV Output
 
-Source: https://easydata.sbp.org.pk/
+### GitHub Actions pipeline
 
-**Note:** SBP historical remittance data is currently supplied through a manually downloaded CSV snapshot. No authenticated SBP API integration is used.
+Scheduled GitHub Workflow
+              |
+              v
+       ExchangeRate-API
+              |
+              v
+     Python Validation
+              |
+              v
+    Historical CSV Update
+              |
+              v
+     Git Commit to GitHub
 
-## ETL Pipeline Architecture
-
-**Step 1 — Extract**
-
-Retrieve current and historical exchange rates from public APIs and read historical SBP remittance data.
-
-**Step 2 — Transform**
-
-Use pandas to standardize column names, convert currencies into PKR, normalize dates, and aggregate exchange rates by month.
-
-**Step 3 — Validate**
-
-Check missing values, invalid dates, incorrect currency codes, nonpositive financial values, and duplicate observations.
-
-**Step 4 — Load**
-
-Load validated observations into Microsoft SQL Server using parameterized queries and transaction handling.
-
-**Step 5 — Analyze**
-
-Combine monthly exchange-rate summaries with remittance figures and calculate month-over-month percentage changes.
-
-**Step 6 — Export**
-
-Generate an analysis-ready CSV dataset for further reporting and exploration.
-
-## Database Structure
-
-The SQL Server database is named:
-
-`PakistanCurrencyPipeline`
-
-Main database objects include:
-
-- `dbo.ExchangeRates` — Recent exchange-rate observations.
-- `dbo.HistoricalExchangeRates` — Historical exchange-rate data.
-- `dbo.MonthlyRemittances` — Monthly remittance statistics.
-- `dbo.MonthlyHistoricalRates` — Monthly historical exchange-rate aggregation view.
-- `dbo.RemittanceCurrencyAnalysis` — Merged financial analysis view.
-
-Database constraints help prevent duplicate records and invalid financial values.
+The cloud workflow is independent of the local SQL Server.
 
 ## Project Features
 
-- API-based currency extraction.
-- Historical exchange-rate backfilling.
-- Pandas-based data cleaning.
-- Data validation and automated tests.
-- Duplicate prevention through upsert operations.
-- SQL Server transaction management.
-- Monthly time-series aggregation.
-- SQL window functions for month-over-month analysis.
-- Logging and error reporting.
-- Analysis-ready CSV generation.
+- Exchange-rate extraction using REST APIs
+- Historical exchange-rate backfilling
+- Currency conversion to PKR
+- Data cleaning and standardization
+- Missing-value and duplicate detection
+- Positive-rate and date validation
+- SQL Server tables with data constraints
+- Insert/update operations for incremental loading
+- Historical exchange-rate aggregation
+- Monthly remittance and exchange-rate joins
+- Month-over-month percentage changes
+- Logging and automated tests
+- Scheduled cloud exchange-rate collection
 
-## Installation and Local Setup
+## Local Installation
 
-### Prerequisites
+### Requirements
 
 - Python
-- SQL Server
+- Microsoft SQL Server
 - SQL Server Management Studio (SSMS)
 - Microsoft ODBC Driver for SQL Server
-- Git
 
 ### 1. Clone the repository
 
-Use the repository's HTTPS URL:
-
-```bash
 git clone https://github.com/zain19s/-Pakistan-Remittance-Currency-Pulse.git
-```
 
-### 2. Open the project folder
+cd -Pakistan-Remittance-Currency-Pulse
 
-```bash
-cd -- -Pakistan-Remittance-Currency-Pulse
-```
+### 2. Create the virtual environment
 
-### 3. Create a virtual environment
-
-```bash
 python -m venv .venv
-```
 
-### 4. Activate the virtual environment
+### 3. Activate the environment (Windows PowerShell)
 
-Windows PowerShell:
-
-```powershell
 .venv\Scripts\Activate.ps1
-```
 
-### 5. Install dependencies
+### 4. Install dependencies
 
-```bash
 python -m pip install -r requirements.txt
-```
 
-### 6. Configure SQL Server
+### 5. Initialize SQL Server
 
-Create a SQL Server database named:
+Execute the scripts in SSMS in this order:
 
-`PakistanCurrencyPipeline`
+1. sql/01_create_database.sql
+2. sql/02_create_monthly_view.sql
+3. sql/03_create_analysis_view.sql
 
-Create the required tables, constraints, and views using the SQL schema described in the project.
+The database is named:
 
-The current local development configuration uses:
+PakistanCurrencyPipeline
 
-`.\SQLEXPRESS`
+### 6. Configure your SQL Server instance
 
-Users with different SQL Server instances must adapt the connection settings.
+Local development scripts currently use:
 
-### 7. Supply historical SBP data
+.\SQLEXPRESS
 
-Place the historical remittance CSV in:
+Update the server configuration if your SQL Server
+instance has a different name.
 
-`data/remittances/sbp_remittances_raw.csv`
+Windows Authentication is used for local connections.
 
-The raw dataset is not included in the initial public repository.
+### 7. Supply the SBP remittance CSV
 
-### 8. Run the ETL pipeline
+Place the official SBP EasyData long-format export at:
 
-```bash
+data/remittances/sbp_remittances_raw.csv
+
+Raw data files are excluded from Git.
+
+### 8. Run the local pipeline
+
 python main.py
-```
 
-The local pipeline extracts current exchange rates, processes the historical SBP snapshot, and loads the results into SQL Server.
+The current orchestration performs exchange-rate extraction,
+SQL Server loading, and processing of the supplied SBP CSV.
 
-Historical exchange-rate backfilling and analysis export are available through their respective Python scripts.
+Historical backfill and analytical CSV export use separate
+scripts.
 
-## Data Validation
+### 9. Run validation tests
 
-Data quality checks include:
+python -m unittest discover -s tests -v
 
-- Required-column verification.
-- Missing-value detection.
-- Positive exchange-rate checks.
-- Valid currency-code verification.
-- Duplicate date-currency detection.
-- Monthly date-format validation.
-- Duplicate remittance-month detection.
-- Historical observation coverage checks.
+## Database Design
 
-Automated tests verify selected validation scenarios.
+The local SQL Server database includes:
 
-## Financial Analysis
+- dbo.ExchangeRates
+- dbo.HistoricalExchangeRates
+- dbo.MonthlyRemittances
 
-The project supports questions including:
+Analytical views include:
+
+- dbo.MonthlyHistoricalRates
+- dbo.RemittanceCurrencyAnalysis
+
+## Analysis Questions
 
 1. Which months recorded the highest remittance inflows?
-2. How did remittances change month over month?
+2. How did monthly remittances change over time?
 3. How did USD, GBP, EUR, SAR, and AED move against PKR?
-4. How do currency movements compare with remittance trends?
-5. Are there missing or incomplete financial observations?
+4. How did exchange-rate changes compare with remittance changes?
+5. How complete are the monthly observations?
 
-SQL analysis queries are maintained in the `sql` directory.
+See:
 
-Any relationships observed between exchange rates and remittances are interpreted as associations, not evidence of causation.
+sql/financial_analysis.sql
 
-## Current Limitations
+## Automation
 
-- The SQL Server database runs locally.
-- SBP remittance data is a historical CSV snapshot.
-- Official SBP API authentication is intentionally not used.
-- Full GitHub Actions automation is still being configured.
-- Exchange-rate providers may use different reference-rate methodologies.
-- Historical data and database initialization need to be configured when reproducing the project on another computer.
+The GitHub Actions workflow runs the latest
+exchange-rate extraction on a daily schedule.
 
-## Planned Improvements
+The workflow:
 
-- Daily exchange-rate automation using GitHub Actions.
-- Persistent versioned exchange-rate exports.
-- Improved automated data quality reports.
-- Reproducible database initialization scripts.
-- Additional financial visualizations.
-- Improved documentation and automated test coverage.
+1. Installs Python dependencies
+2. Retrieves exchange rates
+3. Validates and transforms the observations
+4. Updates a version-controlled CSV
+5. Commits changes when new observations are available
 
-## Project Purpose
+Historical SBP remittance statistics are not automatically
+refreshed.
 
-This project was created to develop practical skills in:
+## Data Quality
 
-- Data Engineering
-- Python ETL Pipelines
-- SQL Server
-- API Integration
-- Financial Data Processing
-- Data Validation
-- Version Control
-- Workflow Automation
+Validation includes:
 
-## Disclaimer
+- Required columns
+- Expected currency codes
+- Missing observations
+- Invalid numeric values
+- Nonpositive exchange rates
+- Duplicate date-currency records
+- Invalid dates
+- Monthly observation coverage
 
-This project is for educational and portfolio purposes only.
+## Limitations
 
-Financial datasets belong to their respective providers. Any redistribution must comply with the applicable source terms.
+- SQL Server processing currently runs locally.
+- The SBP dataset is a historical snapshot.
+- The cloud workflow updates exchange rates only.
+- Exchange-rate sources use different methodologies.
+- Reference-rate observations may omit weekends or holidays.
+- Observed associations do not establish causation.
 
-The results are intended for exploratory analysis and should not be treated as financial or investment advice.
+## Security
+
+- No API credentials are required for the public
+  exchange-rate endpoints used here.
+- Local databases and logs are excluded from Git.
+- Environment files and private credentials are ignored.
+- Local SQL Server is not exposed to the internet.
+
+## Intended Use
+
+Educational and portfolio demonstration only.
+
+Financial data remains attributable to its respective
+original providers.
